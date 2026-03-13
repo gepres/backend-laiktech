@@ -86,20 +86,20 @@ export const resolvers = {
         }),
       ]);
 
-      return operations.map((operation) => {
-        const opConfigs = allConfigs.filter((c) => c.operationId === operation.id);
+      return operations.map((operation:any) => {
+        const opConfigs = allConfigs.filter((c:any) => c.operationId === operation.id);
 
-        const customerTypeConfigs = customerTypes.map((ct) => {
+        const customerTypeConfigs = customerTypes.map((ct:any) => {
           const typeConfigs = opConfigs
-            .filter((c) => c.customerTypeId === ct.id && c.companyId === null)
-            .sort((a, b) => a.volumeRange.sortOrder - b.volumeRange.sortOrder)
+            .filter((c:any) => c.customerTypeId === ct.id && c.companyId === null)
+            .sort((a:any, b:any) => a.volumeRange.sortOrder - b.volumeRange.sortOrder)
             .map(enrichConfig);
 
-          const companyConfigs = ct.companies.map((company) => ({
+          const companyConfigs = ct.companies.map((company:any) => ({
             company,
             configs: opConfigs
-              .filter((c) => c.customerTypeId === ct.id && c.companyId === company.id)
-              .sort((a, b) => a.volumeRange.sortOrder - b.volumeRange.sortOrder)
+              .filter((c:any) => c.customerTypeId === ct.id && c.companyId === company.id)
+              .sort((a:any, b:any) => a.volumeRange.sortOrder - b.volumeRange.sortOrder)
               .map(enrichConfig),
           }));
 
