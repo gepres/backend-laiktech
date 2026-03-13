@@ -1,0 +1,73 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Plant {
+  id      Int      @id @default(autoincrement())
+  name    String
+  country String
+  configs OperationConfig[]
+}
+
+model Operation {
+  id      Int    @id @default(autoincrement())
+  name    String
+  order   Int
+  configs OperationConfig[]
+}
+
+model CustomerType {
+  id          Int       @id @default(autoincrement())
+  name        String
+  clientCount Int       @default(0)
+  basePrice   Float
+  companies   Company[]
+  configs     OperationConfig[]
+}
+
+model Company {
+  id             Int          @id @default(autoincrement())
+  name           String
+  classColor     String?      // ej. "red", "blue" — clase de color
+  priceLink      String?      // ej. "Por estructura", "No vincular"
+  customerType   CustomerType @relation(fields: [customerTypeId], references: [id])
+  customerTypeId Int
+  configs        OperationConfig[]
+}
+
+model VolumeRange {
+  id        Int    @id @default(autoincrement())
+  label     String // "300kg", "500kg", "1T", "3T", "5T", "10T", "20T", "30T"
+  valueKg   Float  // 300, 500, 1000, 3000, 5000, 10000, 20000, 30000
+  sortOrder Int
+  configs   OperationConfig[]
+}
+
+model OperationConfig {
+  id             Int          @id @default(autoincrement())
+  margin         Float
+
+  plant          Plant        @relation(fields: [plantId], references: [id])
+  plantId        Int
+
+  operation      Operation    @relation(fields: [operationId], references: [id])
+  operationId    Int
+
+  customerType   CustomerType @relation(fields: [customerTypeId], references: [id])
+  customerTypeId Int
+
+  // null = config aplica al tipo de cliente completo
+  // valor = config específica de una empresa
+  company        Company?     @relation(fields: [companyId], references: [id])
+  companyId      Int?
+
+  volumeRange    VolumeRange  @relation(fields: [volumeRangeId], references: [id])
+  volumeRangeId  Int
+
+  @@unique([plantId, operationId, customerTypeId, companyId, volumeRangeId])
+}
